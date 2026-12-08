@@ -103,12 +103,14 @@ export function stepBall(ball, dt) {
   return null;
 }
 
-/** Hold the ball at its owner's feet, a touch ahead of him in the way he faces. */
+/** Hold the ball at its owner's feet, a touch ahead of him in the way he faces — just
+ *  clear of his boots, so a dribble still reads as a man with a ball, not a ball inside
+ *  a man. */
 export function carryBall(ball) {
   if (ball.state !== BALL_HELD || ball.owner === null) return;
   const owner = ball.owner;
-  ball.x = owner.x + Math.cos(owner.facing) * 17;
-  ball.y = owner.y + Math.sin(owner.facing) * 17;
+  ball.x = owner.x + Math.cos(owner.facing) * 22;
+  ball.y = owner.y + Math.sin(owner.facing) * 22;
   ball.vx = 0;
   ball.vy = 0;
   ball.trail.length = 0;

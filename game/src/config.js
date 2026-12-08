@@ -38,8 +38,9 @@ export const MARK = {
 export const MATCH_SECONDS = 150;
 export const CLOCK_RATE = 90 / MATCH_SECONDS; // match minutes per real second
 
-export const PLAYER_RADIUS = 13;
-export const BALL_RADIUS = 7;
+/** Body and ball radii: sized so a footballer and the ball still read at thumbnail size. */
+export const PLAYER_RADIUS = 17;
+export const BALL_RADIUS = 9;
 
 /** The fixed step the whole simulation advances in, seconds. */
 export const STEP = 1 / 60;

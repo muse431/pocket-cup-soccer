@@ -74,12 +74,18 @@ export function drawScoreboard(ctx, world) {
   ctx.textAlign = 'left';
 }
 
-/** A dark rounded panel centred on the pitch, sized to its lines. */
-function panel(ctx, lines, accent) {
-  const width = 560;
-  const height = 64 + lines.length * 44;
+/**
+ * A dark rounded panel, sized to its lines. `layout` may move it: `y` pins its top
+ * (default: centred on the pitch), `width`/`gap`/`padTop` shrink it for a panel that
+ * must leave the pitch visible, such as the kick-off title.
+ */
+function panel(ctx, lines, accent, layout = {}) {
+  const width = layout.width ?? 560;
+  const gap = layout.gap ?? 44;
+  const padTop = layout.padTop ?? 64;
+  const height = padTop + lines.length * gap;
   const x = VIEW.width / 2 - width / 2;
-  const y = PITCH.centreY - height / 2;
+  const y = layout.y ?? PITCH.centreY - height / 2;
   ctx.fillStyle = 'rgba(10,16,26,0.82)';
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, 16);
@@ -88,12 +94,12 @@ function panel(ctx, lines, accent) {
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.textAlign = 'center';
-  let ly = y + 52;
+  let ly = y + padTop - 12;
   for (const line of lines) {
     ctx.fillStyle = line.colour;
     ctx.font = line.font;
     ctx.fillText(line.text, VIEW.width / 2, ly);
-    ly += 44;
+    ly += gap;
   }
   ctx.textAlign = 'left';
 }
@@ -101,15 +107,23 @@ function panel(ctx, lines, accent) {
 const BIG = '800 44px system-ui, sans-serif';
 const MID = '700 24px system-ui, sans-serif';
 const SMALL = '600 16px system-ui, sans-serif';
+const TITLE_BIG = '800 40px system-ui, sans-serif';
+const TITLE_MID = '700 22px system-ui, sans-serif';
+const TITLE_SMALL = '600 15px system-ui, sans-serif';
+const SCORE_BIG = '800 30px system-ui, sans-serif';
 
-/** The kick-off panel: the cup's name over the centre circle, and how to play. */
+/**
+ * The kick-off panel: tucked against the top of the pitch, compact, so the whole
+ * kick-off formation — both teams in place, ball on the centre spot — stays visible
+ * under it. Title text stays full size.
+ */
 export function drawTitlePanel(ctx) {
   panel(ctx, [
-    { text: 'POCKET CUP', font: BIG, colour: '#f7c948' },
-    { text: 'Harbour Reds  v  Sky Blues', font: MID, colour: '#ffffff' },
-    { text: 'Arrows / WASD move · SPACE shoot · X pass · SHIFT sprint', font: SMALL, colour: 'rgba(255,255,255,0.75)' },
-    { text: 'Click or press SPACE to kick off', font: SMALL, colour: 'rgba(255,255,255,0.75)' },
-  ], '#f7c948');
+    { text: 'POCKET CUP', font: TITLE_BIG, colour: '#f7c948' },
+    { text: 'Harbour Reds  v  Sky Blues', font: TITLE_MID, colour: '#ffffff' },
+    { text: 'Arrows / WASD move · SPACE shoot · X pass · SHIFT sprint', font: TITLE_SMALL, colour: 'rgba(255,255,255,0.75)' },
+    { text: 'Click or press SPACE to kick off', font: TITLE_SMALL, colour: 'rgba(255,255,255,0.75)' },
+  ], '#f7c948', { width: 520, gap: 34, padTop: 46, y: PITCH.top + 12 });
 }
 
 /** GOAL! in the scorer's colour, with the new score under it. */
@@ -149,14 +163,15 @@ export function drawHalfBanner(ctx, world) {
   ctx.textAlign = 'left';
 }
 
-/** The full-time panel: the result, the winners, and how to play again. */
+/** The full-time panel: the result, the winners, and how to play again. The final
+ *  score gets the biggest line in the panel, so it cannot be missed. */
 export function drawFullTimePanel(ctx, world) {
   if (world.phase !== PHASE_FULL) return;
   const win = winner(world);
   const headline = win === -1 ? 'HONOURS EVEN' : `${TEAMS[win].name.toUpperCase()} WIN THE CUP`;
   panel(ctx, [
     { text: 'FULL TIME', font: BIG, colour: '#f7c948' },
-    { text: `${TEAMS[0].name}  ${world.score[0]} - ${world.score[1]}  ${TEAMS[1].name}`, font: MID, colour: '#ffffff' },
+    { text: `${TEAMS[0].name}  ${world.score[0]} - ${world.score[1]}  ${TEAMS[1].name}`, font: SCORE_BIG, colour: '#ffffff' },
     { text: headline, font: MID, colour: win === -1 ? '#ffffff' : TEAMS[win].kit === '#d7263d' ? '#ff5b74' : '#6db3ff' },
     { text: 'Press SPACE or click to play again', font: SMALL, colour: 'rgba(255,255,255,0.75)' },
   ], '#f7c948');
